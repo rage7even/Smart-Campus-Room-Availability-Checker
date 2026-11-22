@@ -43,8 +43,8 @@ export function evaluateAvailability(
   if (start < 0 || start >= minutesInDay) {
     return { available: false, reason: 'Start time must be between 00:00 and 23:59.', reasonCode: 'out_of_range' };
   }
-  if (end <= 0 || end > minutesInDay) {
-    return { available: false, reason: 'End time must be between 00:01 and 24:00.', reasonCode: 'out_of_range' };
+  if (end <= 0 || end >= minutesInDay) {
+    return { available: false, reason: 'End time must be between 00:01 and 23:59.', reasonCode: 'out_of_range' };
   }
   if (start >= end) {
     return { available: false, reason: 'End time must be after the start time.', reasonCode: 'invalid_interval' };

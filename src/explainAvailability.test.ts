@@ -8,7 +8,7 @@ import {
   FALLBACK_EXPLANATION,
   type ExplainInput,
 } from './explainAvailability'
-import { checkAvailability } from './availability'
+import { checkAvailability, hhmmToMinutes } from './availability'
 import { EXISTING_BOOKINGS } from './availability'
 
 // ---------------------------------------------------------------------------
@@ -71,6 +71,32 @@ describe('buildExplainInput', () => {
       ok: true,
       explanation: 'Science 110 is unavailable from 15:00 to 16:00 because the room is currently blocked.',
     })
+  })
+
+  it('accepts and explains an otherwise valid window ending at 23:59', () => {
+    expect(hhmmToMinutes('23:59')).toBe(1439)
+    const result = checkAvailability(1380, 1439)
+    const input = buildExplainInput('Science 110', 1380, 1439, result)
+
+    expect(result.available).toBe(true)
+    expect(input.endTime).toBe('23:59')
+    expect(validateInput(input)).toBe(true)
+    expect(explainAvailability(input)).toEqual({
+      ok: true,
+      explanation: 'Science 110 is available from 23:00 to 23:59. There are no conflicts with existing bookings.',
+    })
+  })
+
+  it('rejects a 24:00 end in the parser, checker, and explanation input', () => {
+    expect(hhmmToMinutes('24:00')).toBeNull()
+    const result = checkAvailability(1380, 1440)
+    const input = buildExplainInput('Science 110', 1380, 1440, result)
+
+    expect(result.available).toBe(false)
+    expect(input.endTime).toBe('24:00')
+    expect(input.reasonCode).toBe('out_of_range')
+    expect(validateInput(input)).toBe(false)
+    expect(explainAvailability(input)).toEqual({ ok: false, explanation: FALLBACK_EXPLANATION })
   })
 })
 

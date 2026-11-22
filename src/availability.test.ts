@@ -12,7 +12,8 @@ describe('checkAvailability — reason codes', () => {
   it.each([
     ['fractional input', 900.5, 960, false, 'invalid_input', 'Times must be whole minutes.'],
     ['start out of range', -1, 960, false, 'out_of_range', 'Start time must be between 00:00 and 23:59.'],
-    ['end out of range', 1380, 1441, false, 'out_of_range', 'End time must be between 00:01 and 24:00.'],
+    ['midnight end', 1380, 1440, false, 'out_of_range', 'End time must be between 00:01 and 23:59.'],
+    ['end out of range', 1380, 1441, false, 'out_of_range', 'End time must be between 00:01 and 23:59.'],
     ['reversed interval', 960, 900, false, 'invalid_interval', 'End time must be after the start time.'],
     ['start at the clock', 540, 570, false, 'past_time', 'Start time must be after the current time (09:00).'],
     ['over the duration limit', 900, 1021, false, 'duration_exceeded', 'Duration is 121 minutes. Maximum allowed is 120 minutes.'],
