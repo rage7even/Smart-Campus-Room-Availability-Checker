@@ -1,144 +1,47 @@
-# AGENTS.md — Practice #09
+# AGENTS.md — Smart Campus Room Availability Checker
 
-Smart Campus Room Availability Checker. A single-page availability checker for
-one campus room. It does **not** reserve or book anything — it only reports
-whether a requested time window is free given a set of fictional bookings and a
-fixed fictional clock.
+## Project and architecture
 
-## Application overview
+This React, TypeScript, Vite, and Tailwind single-page app checks availability for Science 110. It uses a fictional 09:00 clock and two in-memory bookings, 10:00–11:00 and 13:00–14:30. The app creates no reservations and has no backend or persistence.
 
-- **Room:** `Science 110` (single, hard-coded room).
-- **Current time:** fixed at `09:00` (`NOW = 540` minutes). This is a fictional
-  clock, not the real wall clock, so test results are deterministic.
-- **Existing bookings:** fictional, hard-coded fixtures inside the module:
-  - `10:00 – 11:00` (`600 – 660`)
-  - `13:00 – 14:30` (`780 – 870`)
-- **What it does:** given a start and end time (in minutes-of-day), report
-  `available: true/false` with a human-readable `reason`.
-- **What it does NOT do:** create, edit, or delete bookings; persist anything;
-  talk to a backend. All data is in-memory and resets on reload.
+- `index.html` loads `src/main.tsx`, which mounts `src/App.tsx`. The UI parses input, displays the confirmed result, and offers a mock explanation.
+- `src/availability.ts` holds the fixtures, time parser, and `checkAvailability(start, end, blocked = BLOCKED)`. The default room state is unblocked. The optional flag is exercised by active tests.
+- `src/availability.rules.ts` evaluates the availability rules. `src/explainAvailability.ts` creates and validates a deterministic local explanation. The availability decision is authoritative. The explanation uses no external AI service.
+- Historical files include `src/availability.baseline.ts`, `src/availability.bug-a.ts`, `src/availability.bug-b.ts`, `src/availability.bug-b-clean.ts`, and `.bolt/checkpoint-practice-11/`. Preserve them. The local `smart-campus-room-availability-v2.zip` export is outside the active project.
 
-## Paths and commands
+## Commands
 
-| Purpose | Path / Command |
+Run these from the repository root.
+
+| Purpose | Command |
 | --- | --- |
-| UI (React + Tailwind, single page) | `src/App.tsx` |
-| Availability rules, types, and booking fixtures | `src/availability.ts` |
-| Core availability tests | `src/availability.test.ts` |
-| Blocked-room tests (AC3, current observable state) | `src/availability.blocked.test.ts` |
-| Run the test suite | `npm test` (runs `vitest run`) |
+| Install locked dependencies | `npm ci` |
+| Start development server | `npm run dev` |
+| Run tests once | `npm test` |
+| Watch tests | `npm run test:watch` |
+| Lint | `npm run lint` |
+| Type-check the app | `npm exec --no -- tsc --noEmit -p tsconfig.app.json` |
+| Type-check Vite configuration | `npm exec --no -- tsc --noEmit -p tsconfig.node.json` |
+| Build | `npm run build` |
+| Preview the local build | `npm run preview` |
 
-### Historical variants (do not edit or delete)
+## Coding and testing
 
-These are preserved for history and must remain untouched:
-
-- `src/availability.baseline.ts` — the clean production baseline (identical to
-  `src/availability.ts`).
-- `src/availability.bug-a.ts` — Bug A: overlap test uses `<= / >=` instead of
-  `< / >`, which wrongly rejects touching endpoints.
-- `src/availability.bug-b.ts` — Bug B: overlap branch `push`es into
-  `EXISTING_BOOKINGS`, mutating the fixtures.
-- `src/availability.bug-b-clean.ts` — Bug B with the mutation removed (the fix
-  path for Bug B).
-
-## Actual test counts
-
-Running `npm test` (`vitest run`) currently produces:
-
-```
-Test Files  2 passed (2)
-Tests       25 passed | 1 skipped (26)
-```
-
-Per file:
-
-- `src/availability.test.ts` — 21 tests, all passing.
-- `src/availability.blocked.test.ts` — 5 tests (1 `it.skip`, 4 passing).
-
-The single skipped test is the "rejects when blocked" case. It is skipped
-honestly because the blocked branch is unreachable while `BLOCKED` is a
-module-level `const` read by closure (see the refactor below).
+- Follow the surrounding TypeScript and React conventions. Use whole minutes internally, reuse existing helpers, and keep availability evaluation pure and deterministic. Preserve the two-argument checker API and existing messages unless an approved change requires otherwise.
+- Vitest runs `src/availability.test.ts`, `src/availability.blocked.test.ts`, and `src/explainAvailability.test.ts` in Node. Use fictional fixtures and add focused regression assertions for approved behavior changes. Verify responsive layout, live announcements, and explanation timing in the browser when the change affects those behaviors.
+- Before calling code changes complete, run the relevant tests, lint, both type checks, and the build. Review the diff and run `git diff --check`. Report the commands and outcomes, including failures and blocked checks. The [Task #01 evidence](evidence/task01/baseline-checks.md) records the historical baseline.
 
 ## Acceptance criteria
 
-- **AC1 — Reject past requests and reversed intervals.** Reject any request
-  whose start is at or before `NOW` (the fixed `09:00` clock), and any interval
-  where `start >= end`.
-- **AC2 — Reject durations longer than 120 minutes.** `end - start` must be
-  `<= MAX_DURATION` (120). Exactly 120 minutes is allowed; 121 is rejected.
-- **AC3 — Reject requests for a blocked room.** When the room is blocked, an
-  otherwise-valid request must be rejected with a "blocked" message. In the
-  current baseline `BLOCKED = false`, so this branch is dormant; the suite
-  documents the observable state and skips the active-blocked assertion.
-- **AC4 — Reject overlaps, allow touching endpoints.** Two intervals overlap
-  iff `start < booking.end && end > booking.start`. Intervals that only touch at
-  an endpoint (one ends exactly where another starts) must be allowed.
-- **AC5 — Preserve booking fixtures without mutation.** `checkAvailability`
-  must never modify `EXISTING_BOOKINGS` or the `Booking` objects inside it.
-- **AC6 — Keep clear feedback on desktop and mobile.** The result panel uses an
-  `aria-live` status region, colored success/error states, and a responsive
-  layout; the same message text is shown on all viewport sizes.
+1. Reject malformed times, invalid numeric minutes, an end at or before the start, and starts at or before 09:00. Show the applicable reason.
+2. Accept an otherwise valid 120-minute request. Reject a 121-minute request with a duration reason.
+3. Reject an otherwise valid request with a blocked-room reason when `blocked` is true. Accept the same slot when it is unblocked.
+4. Reject overlaps using `start < booking.end && end > booking.start`. Allow touching endpoints and preserve the booking array and its entries.
+5. Show the same confirmed status, reason, and interval on desktop and mobile in a live status region. An optional explanation must match the displayed result. If it fails, show the fallback and retain the confirmed result.
 
-## Required: one focused refactor
+## Agent operating boundaries
 
-**Goal:** make the blocked-room branch (AC3) testable without changing any
-existing behavior, results, messages, UI, or assertions.
-
-**Problem:** `checkAvailability` reads the module-level `const BLOCKED` via
-closure. No external test can flip that value, so the AC3 rejection branch is
-unreachable and is recorded as `it.skip`. This is the one gap left in the suite.
-
-**Refactor (one change, narrowly scoped):** inject `BLOCKED` as an optional
-third parameter to `checkAvailability`, defaulting to the module constant:
-
-```ts
-export function checkAvailability(
-  start: number,
-  end: number,
-  blocked: boolean = BLOCKED,
-): CheckResult {
-  // ...all existing logic unchanged, but the `if (BLOCKED)` check
-  // references the `blocked` parameter instead of the module constant.
-}
-```
-
-Why this is safe and within the rules:
-
-- **Preserves `checkAvailability(start, end)`:** every existing 2-argument call
-  (`src/App.tsx` and both test files) keeps working identically — the default
-  binds to `BLOCKED`, which is still `false`.
-- **Preserves existing results and messages:** the only edit inside the body is
-  `if (BLOCKED)` → `if (blocked)`. No reason strings, no return values, and no
-  ordering of checks change.
-- **Preserves UI behavior:** `src/App.tsx` is not edited; it still calls
-  `checkAvailability(start, end)`.
-- **Preserves the historical baseline and bug variants:** none of
-  `availability.baseline.ts`, `availability.bug-a.ts`, `availability.bug-b.ts`,
-  or `availability.bug-b-clean.ts` are touched.
-- **Preserves existing assertions:** all 25 passing tests and the 1 skipped test
-  are left as-is. The skipped AC3 test can then be un-skipped and made to pass
-  by calling `checkAvailability(900, 960, true)`.
-
-### Planned files (shown before editing code)
-
-Only one source file changes for the refactor itself:
-
-1. `src/availability.ts` — add the optional `blocked` parameter (default
-   `BLOCKED`) and reference it in the blocked check. No other edits.
-
-Optional follow-up (only if the refactor is approved), still a single file:
-
-2. `src/availability.blocked.test.ts` — un-skip the `it.skip` AC3 case and
-   assert `available: false` with a `/blocked/i` reason by passing
-   `blocked = true`. Existing tests in this file are not modified.
-
-No other files are touched. Dependencies in `package.json` are unchanged.
-
-## Non-goals
-
-- Do not add new features (booking creation, editing, persistence, auth, extra
-  rooms, real-time clock).
-- Do not add, remove, or upgrade dependencies.
-- Do not edit the UI or change any user-facing message text.
-- Do not edit the historical baseline or bug variant files.
-- Do not change the public two-argument call shape of `checkAvailability`.
+- Start with read-only investigation. Support findings with file and line references and, when feasible, a reproducible check. Label what was executed, inferred, or left unverified.
+- Make only the smallest changes within the scope a human approved. Obtain approval before expanding scope. Review the final diff before committing and require human review before merging. Unreviewed changes must not be committed or merged.
+- Use fictional data only. Do not access, use, print, store, or commit secrets, credentials, or real personal data. Redact evidence and keep `node_modules/`, generated build output, and archive exports out of commits.
+- Do not run destructive commands, rewrite Git history, push, or deploy to production. Do not add, remove, or upgrade dependencies, regenerate the lockfile, or run `npm audit fix` without explicit human approval. Use `npm ci` for authorized installs from the existing lockfile.
