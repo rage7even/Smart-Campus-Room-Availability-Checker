@@ -1,19 +1,11 @@
 import { minutesToHHMM } from './availability.rules';
-import type { CheckResult } from './availability.rules';
+import type { CheckResult, ReasonCode } from './availability.rules';
+
+export type { ReasonCode } from './availability.rules';
 
 // ---------------------------------------------------------------------------
 // Types — structured input/output contracts for the explanation feature
 // ---------------------------------------------------------------------------
-
-export type ReasonCode =
-  | 'available'
-  | 'overlap'
-  | 'past_time'
-  | 'invalid_interval'
-  | 'duration_exceeded'
-  | 'blocked'
-  | 'invalid_input'
-  | 'out_of_range';
 
 export type ExplainInput = {
   roomName: string;
@@ -27,29 +19,6 @@ export type ExplainOutput = {
   explanation: string;
 };
 
-// ---------------------------------------------------------------------------
-// Reason-code derivation — maps a deterministic CheckResult.reason string to
-// a normalized enum.  This mapping is controlled application logic, not AI.
-// ---------------------------------------------------------------------------
-
-const REASON_PATTERNS: { code: ReasonCode; pattern: RegExp }[] = [
-  { code: 'overlap', pattern: /overlaps an existing booking/i },
-  { code: 'past_time', pattern: /after the current time/i },
-  { code: 'invalid_interval', pattern: /after the start time/i },
-  { code: 'duration_exceeded', pattern: /maximum allowed/i },
-  { code: 'blocked', pattern: /blocked/i },
-  { code: 'invalid_input', pattern: /whole minutes/i },
-  { code: 'out_of_range', pattern: /between/i },
-  { code: 'available', pattern: /no conflicts/i },
-];
-
-export function deriveReasonCode(reason: string): ReasonCode {
-  for (const { code, pattern } of REASON_PATTERNS) {
-    if (pattern.test(reason)) return code;
-  }
-  return 'invalid_input';
-}
-
 export function buildExplainInput(
   roomName: string,
   startMinutes: number,
@@ -61,7 +30,7 @@ export function buildExplainInput(
     startTime: minutesToHHMM(startMinutes),
     endTime: minutesToHHMM(endMinutes),
     isAvailable: result.available,
-    reasonCode: deriveReasonCode(result.reason),
+    reasonCode: result.reasonCode,
   };
 }
 

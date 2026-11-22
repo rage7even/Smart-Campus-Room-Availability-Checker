@@ -3,9 +3,20 @@ export type Booking = {
   end: number;
 };
 
+export type ReasonCode =
+  | 'available'
+  | 'overlap'
+  | 'past_time'
+  | 'invalid_interval'
+  | 'duration_exceeded'
+  | 'blocked'
+  | 'invalid_input'
+  | 'out_of_range';
+
 export type CheckResult = {
   available: boolean;
   reason: string;
+  reasonCode: ReasonCode;
 };
 
 export const MINUTES_IN_DAY = 1440;
@@ -27,21 +38,22 @@ export function evaluateAvailability(
   minutesInDay: number,
 ): CheckResult {
   if (!Number.isInteger(start) || !Number.isInteger(end)) {
-    return { available: false, reason: 'Times must be whole minutes.' };
+    return { available: false, reason: 'Times must be whole minutes.', reasonCode: 'invalid_input' };
   }
   if (start < 0 || start >= minutesInDay) {
-    return { available: false, reason: 'Start time must be between 00:00 and 23:59.' };
+    return { available: false, reason: 'Start time must be between 00:00 and 23:59.', reasonCode: 'out_of_range' };
   }
   if (end <= 0 || end > minutesInDay) {
-    return { available: false, reason: 'End time must be between 00:01 and 24:00.' };
+    return { available: false, reason: 'End time must be between 00:01 and 24:00.', reasonCode: 'out_of_range' };
   }
   if (start >= end) {
-    return { available: false, reason: 'End time must be after the start time.' };
+    return { available: false, reason: 'End time must be after the start time.', reasonCode: 'invalid_interval' };
   }
   if (start <= now) {
     return {
       available: false,
       reason: `Start time must be after the current time (${minutesToHHMM(now)}).`,
+      reasonCode: 'past_time',
     };
   }
   const duration = end - start;
@@ -49,11 +61,16 @@ export function evaluateAvailability(
     return {
       available: false,
       reason: `Duration is ${duration} minutes. Maximum allowed is ${maxDuration} minutes.`,
+      reasonCode: 'duration_exceeded',
     };
   }
 
   if (blocked) {
-    return { available: false, reason: 'This room is currently blocked and cannot be booked.' };
+    return {
+      available: false,
+      reason: 'This room is currently blocked and cannot be booked.',
+      reasonCode: 'blocked',
+    };
   }
 
   for (const booking of bookings) {
@@ -62,9 +79,10 @@ export function evaluateAvailability(
       return {
         available: false,
         reason: `Overlaps an existing booking (${minutesToHHMM(booking.start)}–${minutesToHHMM(booking.end)}).`,
+        reasonCode: 'overlap',
       };
     }
   }
 
-  return { available: true, reason: 'No conflicts with existing bookings.' };
+  return { available: true, reason: 'No conflicts with existing bookings.', reasonCode: 'available' };
 }

@@ -4,7 +4,6 @@ import {
   mockLLMExplain,
   validateInput,
   validateOutput,
-  deriveReasonCode,
   buildExplainInput,
   FALLBACK_EXPLANATION,
   type ExplainInput,
@@ -41,36 +40,6 @@ const validBlocked: ExplainInput = {
 }
 
 // ---------------------------------------------------------------------------
-// deriveReasonCode
-// ---------------------------------------------------------------------------
-
-describe('deriveReasonCode', () => {
-  it('maps "No conflicts" to available', () => {
-    expect(deriveReasonCode('No conflicts with existing bookings.')).toBe('available')
-  })
-
-  it('maps "Overlaps an existing booking" to overlap', () => {
-    expect(deriveReasonCode('Overlaps an existing booking (10:00–11:00).')).toBe('overlap')
-  })
-
-  it('maps "blocked" to blocked', () => {
-    expect(deriveReasonCode('This room is currently blocked and cannot be booked.')).toBe('blocked')
-  })
-
-  it('maps "after the current time" to past_time', () => {
-    expect(deriveReasonCode('Start time must be after the current time (09:00).')).toBe('past_time')
-  })
-
-  it('maps "Maximum allowed" to duration_exceeded', () => {
-    expect(deriveReasonCode('Duration is 200 minutes. Maximum allowed is 120 minutes.')).toBe('duration_exceeded')
-  })
-
-  it('maps unknown reasons to invalid_input', () => {
-    expect(deriveReasonCode('Something completely unexpected.')).toBe('invalid_input')
-  })
-})
-
-// ---------------------------------------------------------------------------
 // buildExplainInput
 // ---------------------------------------------------------------------------
 
@@ -90,6 +59,18 @@ describe('buildExplainInput', () => {
     const input = buildExplainInput('Science 110', 610, 650, result)
     expect(input.isAvailable).toBe(false)
     expect(input.reasonCode).toBe('overlap')
+  })
+
+  it('keeps the explanation consistent when the result message is reworded', () => {
+    const result = checkAvailability(900, 960, true)
+    const reworded = { ...result, reason: 'Science 110 is closed for this time window.' }
+    const input = buildExplainInput('Science 110', 900, 960, reworded)
+
+    expect(input).toEqual(validBlocked)
+    expect(explainAvailability(input)).toEqual({
+      ok: true,
+      explanation: 'Science 110 is unavailable from 15:00 to 16:00 because the room is currently blocked.',
+    })
   })
 })
 

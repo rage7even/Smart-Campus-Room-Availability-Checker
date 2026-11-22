@@ -8,6 +8,26 @@ import {
   type Booking,
 } from './availability'
 
+describe('checkAvailability — reason codes', () => {
+  it.each([
+    ['fractional input', 900.5, 960, false, 'invalid_input', 'Times must be whole minutes.'],
+    ['start out of range', -1, 960, false, 'out_of_range', 'Start time must be between 00:00 and 23:59.'],
+    ['end out of range', 1380, 1441, false, 'out_of_range', 'End time must be between 00:01 and 24:00.'],
+    ['reversed interval', 960, 900, false, 'invalid_interval', 'End time must be after the start time.'],
+    ['start at the clock', 540, 570, false, 'past_time', 'Start time must be after the current time (09:00).'],
+    ['over the duration limit', 900, 1021, false, 'duration_exceeded', 'Duration is 121 minutes. Maximum allowed is 120 minutes.'],
+    ['blocked room', 900, 960, true, 'blocked', 'This room is currently blocked and cannot be booked.'],
+    ['overlap', 610, 650, false, 'overlap', 'Overlaps an existing booking (10:00–11:00).'],
+    ['free slot', 900, 960, false, 'available', 'No conflicts with existing bookings.'],
+  ] as const)('reports the code and message for %s', (_name, start, end, blocked, reasonCode, reason) => {
+    expect(checkAvailability(start, end, blocked)).toEqual({
+      available: reasonCode === 'available',
+      reason,
+      reasonCode,
+    })
+  })
+})
+
 describe('checkAvailability — AC1: reject start >= end', () => {
   it('rejects start equal to end', () => {
     const r = checkAvailability(700, 700)
