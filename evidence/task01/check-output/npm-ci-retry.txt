@@ -1,0 +1,10 @@
+$ npm ci
+Retry uses a temporary npm cache and no fetch retries for this process.
+npm error Exit handler never called!
+npm error This is an error with npm itself. Please report this error at:
+npm error   <https://github.com/npm/cli/issues>
+npm error A complete log of this run can be found in: <local npm data>\Temp\smart-campus-task01-npm-cbe9bd0966c84698875b17d379c3b416\_logs\2026-11-22T11_17_45_852Z-debug-0.log
+Exit code: 1
+
+Selected npm debug output:
+14 http fetch GET https://registry.npmjs.org/npm attempt 1 failed with EACCES

@@ -1,0 +1,15 @@
+# Task #01 repository map
+
+| Area | Paths and responsibilities |
+| --- | --- |
+| Browser entry | [`index.html`](../../index.html) provides `#root` and loads [`src/main.tsx`](../../src/main.tsx), which mounts React in Strict Mode. |
+| UI and styles | [`src/App.tsx`](../../src/App.tsx) displays the room and bookings, parses the form, presents the decision in a live status region, and requests an optional explanation. [`src/index.css`](../../src/index.css) loads Tailwind and sets base styles. |
+| Defaults and fixtures | [`src/availability.ts`](../../src/availability.ts) defines Science 110, the fictional 09:00 clock, the 120-minute limit, and bookings from 10:00–11:00 and 13:00–14:30. It parses time strings and supplies defaults to the evaluator. |
+| Business rules | [`src/availability.rules.ts`](../../src/availability.rules.ts) checks whole-minute inputs, day bounds, order, clock, duration, blocked state, and overlap. It returns an availability decision and reason without writing to the fixtures. |
+| Explanation | [`src/explainAvailability.ts`](../../src/explainAvailability.ts) derives a reason code, validates structured input, generates a deterministic local explanation, and validates it or returns a fallback. The app uses fictional data in memory and creates no reservation. |
+| Tests | [`src/availability.test.ts`](../../src/availability.test.ts), [`src/availability.blocked.test.ts`](../../src/availability.blocked.test.ts), and [`src/explainAvailability.test.ts`](../../src/explainAvailability.test.ts). [`vite.config.ts`](../../vite.config.ts) limits Vitest discovery to `src/` and selects the Node environment. |
+| Dependencies | [`package.json`](../../package.json) defines React, React DOM, and Lucide React at runtime. The development toolchain includes Vite, TypeScript, Vitest, ESLint, Tailwind CSS, PostCSS, Autoprefixer, and React type packages and plugins. [`package-lock.json`](../../package-lock.json) locks the install. |
+| Build and configuration | [`vite.config.ts`](../../vite.config.ts) adds the React plugin and `@/` alias. `tsconfig.json` references `tsconfig.app.json` and `tsconfig.node.json`. `eslint.config.js` configures linting. `tailwind.config.js` and `postcss.config.js` configure styling. `src/vite-env.d.ts` supplies Vite client types. |
+| Agent instructions | [`AGENTS.md`](../../AGENTS.md) records Practice #09 requirements and historical constraints. Its blocked-room implementation and test-count notes predate the active source. |
+| Historical source | `src/availability.baseline.ts`, `src/availability.bug-a.ts`, `src/availability.bug-b.ts`, and `src/availability.bug-b-clean.ts` are historical comparison files with no active application imports. `.bolt/checkpoint-practice-11/` is a preserved snapshot. `.bolt/config.json` and `.bolt/prompt` are Bolt template metadata. |
+| Local archive and generated files | `smart-campus-room-availability-v2.zip` is a local export. `*.tsbuildinfo` is TypeScript build metadata. Both are excluded locally from Git. The workspace `.gitignore` already excludes `node_modules`, `dist`, `dist-ssr`, and `.env`. |

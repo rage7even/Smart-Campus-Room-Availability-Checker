@@ -1,0 +1,53 @@
+$ node --input-type=module (inline TypeScript module probes with a Node resolve hook)
+{
+  "midnight": {
+    "numericRequest": [
+      1380,
+      1440
+    ],
+    "result": {
+      "available": true,
+      "reason": "No conflicts with existing bookings."
+    },
+    "parsedEnd": null,
+    "explanationInput": {
+      "roomName": "Science 110",
+      "startTime": "23:00",
+      "endTime": "24:00",
+      "isAvailable": true,
+      "reasonCode": "available"
+    },
+    "explanation": {
+      "ok": false,
+      "explanation": "No explanation is available right now. The availability result above is still valid."
+    }
+  },
+  "explanationMatching": {
+    "actualInput": {
+      "roomName": "Science 110",
+      "startTime": "10:10",
+      "endTime": "10:50",
+      "isAvailable": false,
+      "reasonCode": "overlap"
+    },
+    "candidate": {
+      "explanation": "Room 999 is unavailable at 18:00 because it is blocked."
+    },
+    "accepted": true
+  },
+  "blockedRequest": {
+    "minutes": [
+      900,
+      960
+    ],
+    "blocked": {
+      "available": false,
+      "reason": "This room is currently blocked and cannot be booked."
+    },
+    "default": {
+      "available": true,
+      "reason": "No conflicts with existing bookings."
+    }
+  }
+}
+Exit code: 0

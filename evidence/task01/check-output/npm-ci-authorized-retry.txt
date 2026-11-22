@@ -1,0 +1,24 @@
+$ npm ci
+Retry uses a temporary npm cache and network access outside the workspace sandbox.
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 302 packages, and audited 303 packages in 2m
+
+83 packages are looking for funding
+  run `npm fund` for details
+
+21 vulnerabilities (11 moderate, 8 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm notice
+npm notice New minor version of npm available! 11.8.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+Exit code: 0

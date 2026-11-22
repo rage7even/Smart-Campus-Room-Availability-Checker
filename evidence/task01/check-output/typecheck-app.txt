@@ -1,0 +1,2 @@
+$ npm exec --no -- tsc --noEmit -p tsconfig.app.json
+Exit code: 0

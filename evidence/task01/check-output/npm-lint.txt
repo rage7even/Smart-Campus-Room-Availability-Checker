@@ -1,0 +1,6 @@
+$ npm run lint
+
+> smart-campus-room-availability@2.0.0 lint
+> eslint .
+
+Exit code: 0

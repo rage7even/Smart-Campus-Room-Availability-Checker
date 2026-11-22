@@ -1,0 +1,18 @@
+$ npm test
+
+> smart-campus-room-availability@2.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 <workspace>
+
+ ✓ src/availability.blocked.test.ts (7 tests) 5ms
+ ✓ src/availability.test.ts (21 tests) 10ms
+ ✓ src/explainAvailability.test.ts (47 tests) 16ms
+
+ Test Files  3 passed (3)
+      Tests  75 passed (75)
+   Start at  16:20:38
+   Duration  871ms (transform 138ms, setup 0ms, collect 319ms, tests 31ms, environment 1ms, prepare 1.25s)
+
+Exit code: 0

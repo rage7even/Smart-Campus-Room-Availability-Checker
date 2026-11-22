@@ -1,0 +1,29 @@
+$ git log -1 --format=%H%n%s
+92d6e972bcc74aa129090c7c07fb5a69c5efa584
+baseline: original Smart Campus project
+$ git branch --show-current
+main
+Committed file count: 50
+Configured remote count: 0
+Immediately after the commit, git status --short --branch returned:
+## main
+Before committing, Git blob hashes matched on-disk bytes for all 50 staged files.
+
+Final verification: all 50 tracked paths match the baseline commit byte for byte.
+The local account resolved Git normally after the .git directory ownership change.
+$ git status --short --branch --untracked-files=all
+## main
+?? evidence/task01/acceptance-criteria.md
+?? evidence/task01/baseline-checks.md
+?? evidence/task01/check-output/direct-node-checks.txt
+?? evidence/task01/check-output/git-baseline.txt
+?? evidence/task01/check-output/npm-build.txt
+?? evidence/task01/check-output/npm-ci-authorized-retry.txt
+?? evidence/task01/check-output/npm-ci-retry.txt
+?? evidence/task01/check-output/npm-ci.txt
+?? evidence/task01/check-output/npm-lint.txt
+?? evidence/task01/check-output/npm-test.txt
+?? evidence/task01/check-output/typecheck-app.txt
+?? evidence/task01/check-output/typecheck-node.txt
+?? evidence/task01/repository-map.md
+?? evidence/task01/weaknesses.md
