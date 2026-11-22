@@ -1,13 +1,15 @@
-/// <reference types="vitest" />
-import { defineConfig } from 'vite'
+/// <reference types="vitest/config" />
+import { defineConfig, normalizePath } from 'vite'
 import react from '@vitejs/plugin-react'
-import path from 'path'
+
+// Vite supplies the configuration file directory when loading this config.
+declare const __dirname: string
 
 export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': normalizePath(`${__dirname}/src`),
     },
   },
   test: {

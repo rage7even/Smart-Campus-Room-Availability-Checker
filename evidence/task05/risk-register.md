@@ -1,6 +1,13 @@
 # Task #05 — Risk register
 
-This register uses the [Task #04 review](../task04/risk-review.md) of commit `36cc316`. Status describes the evidence for the finding. Scores estimate current risk. Mitigations, owners, and residual risks are proposals pending human review.
+This register uses the [Task #04 review](../task04/risk-review.md) of commit `36cc316`. The original ratings and proposals are retained below for comparison. Task #07 evidence updates R02 and R05.
+
+## Verified status after Task #07 finalization
+
+| ID | Mitigation status and evidence | Residual risk |
+| --- | --- | --- |
+| R02 | **Mitigated at the tested boundaries.** The approved end-time limit is 23:59. Direct probes and the final 82-test run verified consistent rejection of 24:00 in the evaluator, parser, and explanation pipeline. [Part A](../task07/part-a.md#r02--implemented) · [Final checks](../task07/part-b.md#final-patch-verification) | **1 × 2 = 2**, down from **2 × 2 = 4**. Regression likelihood is reduced. Incorrect or blocked feedback would still matter if the policy regressed. Native browser interaction was outside this verification. |
+| R05 | **Mitigated for the verified dependency graph.** Vite 6.4.6, Vitest 4.1.12, and TypeScript ESLint 8.73.0 installed cleanly and passed compatibility checks. Full audit findings went **21 → 3 → 0**. Production-only findings stayed at zero. [Final checks and audits](../task07/part-b.md#final-patch-verification) | **1 × 3 = 3**, down from **2 × 3 = 6**. There are zero current registry findings. Impact is retained for future tooling vulnerabilities; operator exposure and future disclosures remain outside the audit. |
 
 ## Scoring
 
@@ -8,7 +15,7 @@ This register uses the [Task #04 review](../task04/risk-review.md) of commit `36
 - **Impact:** 1 = limited assurance or maintenance cost. 2 = incorrect or blocked checker feedback, an accessibility impact, or a repeated verification failure. 3 = potential compromise of a development environment, its files, or code execution.
 - **Score:** likelihood × impact. Unsupported findings are excluded. An unverified finding may receive a provisional score and remains outside the confirmed mitigation ranking.
 
-## Ratings and rationale
+## Pre-mitigation ratings and rationale
 
 | ID · Category · Component | Cause → event → consequence | Evidence and status | L × I = score and rationale |
 | --- | --- | --- | --- |
@@ -20,7 +27,7 @@ This register uses the [Task #04 review](../task04/risk-review.md) of commit `36
 | R06 · Agent operations · Browser verification | Node-only suite provides no browser checks → a UI regression can escape automation → responsive or accessibility behavior may go unverified. | **CONFIRMED.** Tracked test inventory and Vitest configuration establish the gap. | **2 × 1 = 2.** UI changes can recur. The observed impact is missing verification, with no demonstrated accessibility or layout failure. |
 | R07 · Correctness · Booking fixtures | Candidate historical mutation → a rejected overlap might add a fixture → a later valid request might be rejected. | **UNSUPPORTED.** Active evaluator and runtime snapshot contradict it. | **N/A.** Excluded from active-risk ranking. |
 
-## Proposed actions and verification
+## Actions proposed at registration
 
 | ID | Proposed mitigation | Proposed owner | Verification plan | Expected residual risk after verification |
 | --- | --- | --- | --- | --- |
@@ -34,11 +41,13 @@ This register uses the [Task #04 review](../task04/risk-review.md) of commit `36
 
 ## Top two confirmed risks for Task #07
 
+The original priorities were:
+
 1. **R05 — Development toolchain exposure (6).** Its potential consequence extends beyond the checker to developer files or execution. No production dependency findings were reported. Confirm tooling exposure and obtain approval before changing dependency versions.
 2. **R02 — Inconsistent midnight handling (4).** It is a reproducible discrepancy in the current checker workflow and directly affects a request and its explanation. The remaining confirmed findings scored 2. R03 also provisionally scores 4 and remains outside the confirmed ranking until reproduced.
 
-## Decisions and AI use
+## Decisions and AI use at registration
 
-The product owner must decide whether to support 24:00 as an end time. The tooling owner must identify whether development servers or Vitest UI listen where they can be reached and whether untrusted inputs reach affected tooling. Reproduce R03 before upgrading its status. Owners are proposed roles and need assignment.
+The open decisions at registration were the midnight policy and development tooling exposure. The midnight policy has since been decided. The tooling owner still needs to establish whether development servers or mock interceptors run where untrusted clients can reach them. Reproduce R03 before upgrading its status. Owners are proposed roles and need assignment.
 
-Codex, GPT-6.2 Sol Medium, November 22, 2026. The assistant preserved the review, scored current exposure and impact, and proposed mitigations and verification plans. Human verification is required for scores, ownership, exposure, and approval of the Task #07 scope. No mitigation has been implemented or verified.
+Codex, GPT-6.2 Sol Medium, November 22, 2026. The assistant preserved the review, scored exposure and impact at registration, and proposed mitigations and verification plans. Human verification is required for residual scores, ownership, exposure, and approval of further dependency changes.
