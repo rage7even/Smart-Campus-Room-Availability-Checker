@@ -40,12 +40,19 @@ export default function App() {
   const [explainLoading, setExplainLoading] = useState(false)
   const explainReqId = useRef(0)
 
+  function invalidateExplanation() {
+    // Old callbacks must not publish output or clear a newer request's loading state.
+    explainReqId.current += 1
+    setExplainLoading(false)
+    setExplainResult(null)
+  }
+
   function handleStartChange(value: string) {
     setStartInput(value)
     setResult(null)
     setError(null)
     setSubmitted(null)
-    setExplainResult(null)
+    invalidateExplanation()
   }
 
   function handleEndChange(value: string) {
@@ -53,11 +60,12 @@ export default function App() {
     setResult(null)
     setError(null)
     setSubmitted(null)
-    setExplainResult(null)
+    invalidateExplanation()
   }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
+    invalidateExplanation()
     setError(null)
 
     const start = hhmmToMinutes(startInput)
@@ -66,20 +74,17 @@ export default function App() {
       setError('Start time must be in 24-hour HH:MM format (e.g. 11:00).')
       setResult(null)
       setSubmitted(null)
-      setExplainResult(null)
       return
     }
     if (end === null) {
       setError('End time must be in 24-hour HH:MM format (e.g. 12:00).')
       setResult(null)
       setSubmitted(null)
-      setExplainResult(null)
       return
     }
 
     setSubmitted({ start, end })
     setResult(checkAvailability(start, end))
-    setExplainResult(null)
   }
 
   function handleExplain() {

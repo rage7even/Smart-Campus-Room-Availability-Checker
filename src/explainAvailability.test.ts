@@ -39,6 +39,31 @@ const validBlocked: ExplainInput = {
   reasonCode: 'blocked',
 }
 
+describe('F02 — canonical explanation facts', () => {
+  it.each([
+    ['room', 'Room 999 is unavailable from 10:30 to 10:45 because the requested time overlaps an existing booking.'],
+    ['interval', 'Science 110 is unavailable from 11:00 to 12:00 because the requested time overlaps an existing booking.'],
+    ['reason', 'Science 110 is unavailable from 10:30 to 10:45 because the room is currently blocked.'],
+  ])('rejects an independently incorrect %s', (_field, explanation) => {
+    expect(validateOutput({ explanation }, validOverlap)).toBe(false)
+  })
+
+  it.each([
+    ['available', true], ['overlap', false], ['past_time', false],
+    ['invalid_interval', false], ['duration_exceeded', false], ['blocked', false],
+    ['invalid_input', false], ['out_of_range', false],
+  ] as const)('accepts the existing %s template and successful pipeline', (reasonCode, isAvailable) => {
+    const input: ExplainInput = { ...validAvailable, reasonCode, isAvailable }
+    const output = mockLLMExplain(input)
+    expect(validateOutput(output, input)).toBe(true)
+    expect(explainAvailability(input)).toEqual({ ok: true, explanation: output.explanation })
+  })
+
+  it('intentionally rejects noncanonical paraphrases for this local deterministic mock', () => {
+    expect(validateOutput({ explanation: 'Science 110 is free from 11:00 to 12:00.' }, validAvailable)).toBe(false)
+  })
+})
+
 // ---------------------------------------------------------------------------
 // buildExplainInput
 // ---------------------------------------------------------------------------

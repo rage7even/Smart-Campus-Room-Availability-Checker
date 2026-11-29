@@ -102,25 +102,6 @@ function countSentences(text: string): number {
   return matches ? matches.length : 1;
 }
 
-function agreesWithResult(
-  explanation: string,
-  isAvailable: boolean,
-): boolean {
-  const lower = explanation.toLowerCase();
-
-  // Check for availability-claiming language
-  const claimsAvailable = /\bavailable\b|\bfree\b|\bopen\b|\bno conflicts\b/.test(lower);
-  // Check for unavailability-claiming language
-  const claimsUnavailable = /\bunavailable\b|\bnot available\b|\bcannot\b|\bblocked\b|\boverlaps?\b|\bexceeds?\b|\binvalid\b/.test(lower);
-
-  if (isAvailable) {
-    // An available explanation must claim available and must NOT claim unavailable
-    return claimsAvailable && !claimsUnavailable;
-  }
-  // An unavailable explanation must claim unavailable and must NOT claim available
-  return claimsUnavailable && !claimsAvailable;
-}
-
 export function validateOutput(
   output: unknown,
   input: ExplainInput,
@@ -133,9 +114,9 @@ export function validateOutput(
   if (text.length === 0) return false;
   if (text.length > MAX_EXPLANATION_LEN) return false;
   if (countSentences(text) > MAX_SENTENCES) return false;
-  if (!agreesWithResult(text, input.isAvailable)) return false;
-
-  return true;
+  // This local mock accepts canonical wording only, not arbitrary paraphrases.
+  // Reconstruct from trusted input; never ask the adapter to validate its output.
+  return text === canonicalExplanation(input);
 }
 
 // ---------------------------------------------------------------------------
@@ -168,16 +149,17 @@ const UNAVAILABLE_TEMPLATES: Record<string, (i: ExplainInput) => string> = {
     `${i.roomName} is unavailable for the requested time because the times are outside the valid range.`,
 };
 
-export function mockLLMExplain(input: ExplainInput): ExplainOutput {
+function canonicalExplanation(input: ExplainInput): string {
   const templates = input.isAvailable
     ? AVAILABLE_TEMPLATES
     : UNAVAILABLE_TEMPLATES;
 
   const fn = templates[input.reasonCode];
-  if (!fn) {
-    return { explanation: '' };
-  }
-  return { explanation: fn(input) };
+  return fn ? fn(input) : '';
+}
+
+export function mockLLMExplain(input: ExplainInput): ExplainOutput {
+  return { explanation: canonicalExplanation(input) };
 }
 
 // ---------------------------------------------------------------------------
