@@ -60,7 +60,7 @@ export function evaluateAvailability(
   if (duration > maxDuration) {
     return {
       available: false,
-      reason: `Duration is ${duration} minutes. Maximum allowed is ${maxDuration} minutes.`,
+      reason: `Booking duration must be between 1 and ${maxDuration} minutes.`,
       reasonCode: 'duration_exceeded',
     };
   }
