@@ -75,13 +75,13 @@ describe('checkAvailability — AC2: maximum duration 120 minutes', () => {
   it('rejects a booking of 121 minutes', () => {
     const r = checkAvailability(CLEAN_START, CLEAN_START + MAX_DURATION + 1)
     expect(r.available).toBe(false)
-    expect(r.reason).toMatch(/between 1 and 120 minutes/i)
+    expect(r.reason).toBe(`Booking duration must be between 1 and ${MAX_DURATION} minutes.`)
   })
 
   it('rejects a long booking far in the future', () => {
     const r = checkAvailability(1000, 1200)
     expect(r.available).toBe(false)
-    expect(r.reason).toMatch(/between 1 and 120 minutes/i)
+    expect(r.reason).toBe(`Booking duration must be between 1 and ${MAX_DURATION} minutes.`)
   })
 })
 
