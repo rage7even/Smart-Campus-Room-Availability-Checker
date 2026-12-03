@@ -16,7 +16,7 @@ describe('checkAvailability — reason codes', () => {
     ['end out of range', 1380, 1441, false, 'out_of_range', 'End time must be between 00:01 and 23:59.'],
     ['reversed interval', 960, 900, false, 'invalid_interval', 'End time must be after the start time.'],
     ['start at the clock', 540, 570, false, 'past_time', 'Start time must be after the current time (09:00).'],
-    ['over the duration limit', 900, 1021, false, 'duration_exceeded', 'Duration is 121 minutes. Maximum allowed is 120 minutes.'],
+    ['over the duration limit', 900, 1021, false, 'duration_exceeded', 'Booking duration must be between 1 and 120 minutes.'],
     ['blocked room', 900, 960, true, 'blocked', 'This room is currently blocked and cannot be booked.'],
     ['overlap', 610, 650, false, 'overlap', 'Overlaps an existing booking (10:00–11:00).'],
     ['free slot', 900, 960, false, 'available', 'No conflicts with existing bookings.'],
@@ -75,13 +75,13 @@ describe('checkAvailability — AC2: maximum duration 120 minutes', () => {
   it('rejects a booking of 121 minutes', () => {
     const r = checkAvailability(CLEAN_START, CLEAN_START + MAX_DURATION + 1)
     expect(r.available).toBe(false)
-    expect(r.reason).toMatch(/maximum allowed/i)
+    expect(r.reason).toMatch(/between 1 and 120 minutes/i)
   })
 
   it('rejects a long booking far in the future', () => {
     const r = checkAvailability(1000, 1200)
     expect(r.available).toBe(false)
-    expect(r.reason).toMatch(/maximum allowed/i)
+    expect(r.reason).toMatch(/between 1 and 120 minutes/i)
   })
 })
 
